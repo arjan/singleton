@@ -1,20 +1,24 @@
-on: push
+on: [push, pull_request]
 
 name: test
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     name: OTP ${{matrix.otp}} / Elixir ${{matrix.elixir}}
     env:
       MIX_ENV: test
     strategy:
+      fail-fast: false
       matrix:
-        otp: ["26.0", "24.0"]
+        otp: ["26", "24"]
         elixir: ["1.15", "1.14"]
+        include:
+          - otp: "27"
+            elixir: "1.18"
     steps:
-      - uses: actions/checkout@v2
-      - uses: erlef/setup-elixir@v1
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
         with:
           otp-version: ${{matrix.otp}}
           elixir-version: ${{matrix.elixir}}
